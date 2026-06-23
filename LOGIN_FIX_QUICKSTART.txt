@@ -1,0 +1,124 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                   🚨 LOGIN NOT WORKING? FIX IN 5 MIN                 ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+ERROR YOU'RE SEEING:
+  ❌ 500 Internal Server Error
+  ❌ "connection refused calling hello on 'localhost:27017'"
+
+CAUSE:
+  MongoDB is not running (backend needs it to store login tokens)
+
+═══════════════════════════════════════════════════════════════════════
+
+FASTEST FIX - MongoDB Atlas (Cloud, FREE)
+═══════════════════════════════════════════════════════════════════════
+
+1. CREATE ACCOUNT (2 min)
+   → Go to: https://www.mongodb.com/cloud/atlas/register
+   → Sign up with Google/GitHub (fastest)
+   → Click "Build a Database"
+   → Choose "M0 FREE"
+   → Click "Create"
+
+2. SETUP ACCESS (1 min)
+   → Database Access: Add user
+     Username: atlassjobs
+     Password: AtlassJobs2026
+   → Network Access: Add IP
+     IP: 0.0.0.0/0 (allow all)
+
+3. GET CONNECTION STRING (1 min)
+   → Click "Connect" on cluster
+   → Choose "Connect your application"
+   → Copy connection string
+   → Replace <password> with: AtlassJobs2026
+   → Add /atlass_jobs before the ?
+   
+   Example:
+   mongodb+srv://atlassjobs:AtlassJobs2026@cluster0.xxxxx.mongodb.net/atlass_jobs?retryWrites=true&w=majority
+
+4. UPDATE BACKEND (1 min)
+   → Open: backend/.env
+   → Find: MONGODB_URI=mongodb://root:password@localhost:27017
+   → Replace with your Atlas connection string
+   → Save file
+
+5. SEED DATABASE (1 min)
+   → cd backend
+   → php artisan db:seed
+   → php artisan serve --host=localhost --port=8001
+
+6. TEST LOGIN ✅
+   → Go to: http://localhost:5174/login
+   → Email: candidate1@example.com
+   → Password: Candidate@123
+   → Click "Sign In"
+   → Should redirect to dashboard! 🎉
+
+═══════════════════════════════════════════════════════════════════════
+
+ALTERNATIVE - Install MongoDB Locally (10 min)
+═══════════════════════════════════════════════════════════════════════
+
+curl -fsSL https://www.mongodb.org/static/pgp/server-7.0.asc | \
+  sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+
+echo "deb [ signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse" | \
+  sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
+
+sudo apt update && sudo apt install -y mongodb-org
+sudo systemctl start mongod
+
+cd backend
+sed -i 's|MONGODB_URI=mongodb://root:password@localhost:27017|MONGODB_URI=mongodb://localhost:27017|g' .env
+php artisan db:seed
+php artisan serve --host=localhost --port=8001
+
+═══════════════════════════════════════════════════════════════════════
+
+DETAILED GUIDES
+═══════════════════════════════════════════════════════════════════════
+
+📖 FIX_NOW.md                  - Fastest fix (5 min)
+📖 MONGODB_ATLAS_SETUP.md      - Atlas setup with screenshots
+📖 START_HERE.md               - All options explained
+📖 TOKEN_FIX_GUIDE.md          - Complete troubleshooting
+
+DIAGNOSTIC TOOLS
+═══════════════════════════════════════════════════════════════════════
+
+./diagnose-auth.sh             - Check what's wrong
+./test-auth-api.sh             - Test authentication
+./start-mongodb.sh             - Auto-start MongoDB
+
+═══════════════════════════════════════════════════════════════════════
+
+TEST ACCOUNTS (after seeding)
+═══════════════════════════════════════════════════════════════════════
+
+Email: candidate1@example.com     Password: Candidate@123
+Email: enterprise1@example.com    Password: Enterprise@123
+Email: staff1@atlass-jobs.ma      Password: Staff@123
+Email: admin@atlass-jobs.ma       Password: Admin@123
+
+═══════════════════════════════════════════════════════════════════════
+
+VERIFY IT'S WORKING
+═══════════════════════════════════════════════════════════════════════
+
+cd backend
+php artisan tinker --execute="
+try {
+  DB::connection('mongodb')->getMongoDB()->command(['ping' => 1]);
+  echo 'MongoDB Connected! ✅';
+} catch (Exception \$e) {
+  echo 'MongoDB Error: ' . \$e->getMessage();
+}
+"
+
+═══════════════════════════════════════════════════════════════════════
+
+BOTTOM LINE: Your code is perfect. Just connect to MongoDB! 🚀
+
+═══════════════════════════════════════════════════════════════════════

@@ -1,0 +1,760 @@
+@startuml use_case_diagram
+!theme plain
+title Diagramme de Cas d'Utilisation - Atlass-Jobs
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Candidat" as candidate
+actor "Entreprise" as enterprise
+actor "Staff" as staff
+actor "Admin" as admin
+
+rectangle "Système Atlass-Jobs" {
+  
+  package "Gestion des Candidats" {
+    usecase "S'inscrire" as UC1
+    usecase "Se connecter" as UC2
+    usecase "Créer profil" as UC3
+    usecase "Uploader CV PDF" as UC4
+    usecase "Uploader CV Vidéo" as UC5
+    usecase "Chercher offres" as UC6
+    usecase "Postuler à offre" as UC7
+    usecase "Consulter candidatures" as UC8
+    usecase "Recevoir notifications" as UC9
+  }
+  
+  package "Gestion des Entreprises" {
+    usecase "S'inscrire entreprise" as UC10
+    usecase "Publier offre emploi" as UC11
+    usecase "Consulter candidatures reçues" as UC12
+    usecase "Gérer entretiens" as UC13
+    usecase "Contacter candidats" as UC14
+  }
+  
+  package "Modération (Staff)" {
+    usecase "Consulter file CV" as UC15
+    usecase "Approuver CV" as UC16
+    usecase "Rejeter CV" as UC17
+    usecase "Modérer vidéos" as UC18
+    usecase "Modérer photos" as UC19
+    usecase "Consulter activité" as UC20
+  }
+  
+  package "Administration" {
+    usecase "Consulter demandes candidates" as UC21
+    usecase "Approuver candidature" as UC22
+    usecase "Rejeter candidature" as UC23
+    usecase "Planifier entretien" as UC24
+    usecase "Modifier entretien" as UC25
+    usecase "Gérer entreprises" as UC26
+    usecase "Gérer staff" as UC27
+    usecase "Consulter statistiques" as UC28
+  }
+}
+
+candidate --> UC1
+candidate --> UC2
+candidate --> UC3
+candidate --> UC4
+candidate --> UC5
+candidate --> UC6
+candidate --> UC7
+candidate --> UC8
+candidate --> UC9
+
+enterprise --> UC10
+enterprise --> UC2
+enterprise --> UC11
+enterprise --> UC12
+enterprise --> UC13
+enterprise --> UC14
+
+staff --> UC2
+staff --> UC15
+staff --> UC16
+staff --> UC17
+staff --> UC18
+staff --> UC19
+staff --> UC20
+
+admin --> UC2
+admin --> UC21
+admin --> UC22
+admin --> UC23
+admin --> UC24
+admin --> UC25
+admin --> UC26
+admin --> UC27
+admin --> UC28
+
+UC7 ..> UC4 : <<include>>
+UC16 ..> UC15 : <<include>>
+UC22 ..> UC21 : <<include>>
+
+@enduml
+
+
+'=====================================
+' DIAGRAMME DE CLASSES
+'=====================================
+@startuml class_diagram
+!theme plain
+title Diagramme de Classes - Atlass-Jobs
+
+skinparam classAttributeIconSize 0
+
+class User {
+  - id: ObjectId
+  - email: String
+  - password: String (hashed)
+  - role: String
+  - two_factor_secret: String
+  - two_factor_enabled: Boolean
+  - email_verified_at: Timestamp
+  - created_at: Timestamp
+  - updated_at: Timestamp
+  --
+  + register()
+  + login()
+  + logout()
+  + enable2FA()
+  + verify2FA()
+}
+
+class Profile {
+  - id: ObjectId
+  - user_id: ObjectId
+  - first_name: String
+  - last_name: String
+  - phone: String
+  - address: String
+  - city: String
+  - country: String
+  - date_of_birth: Date
+  - photo_path: String
+  - photo_status: String
+  - bio: Text
+  --
+  + create()
+  + update()
+  + uploadPhoto()
+}
+
+class Company {
+  - id: ObjectId
+  - user_id: ObjectId
+  - name: String
+  - sector: String
+  - description: Text
+  - address: String
+  - phone: String
+  - website: String
+  - logo_path: String
+  - approval_status: String
+  - approved_by: ObjectId
+  - approved_at: Timestamp
+  --
+  + create()
+  + update()
+  + requestApproval()
+}
+
+class Category {
+  - id: ObjectId
+  - name: String
+  - slug: String
+  - description: Text
+  - icon: String
+  --
+  + create()
+  + update()
+  + delete()
+}
+
+class JobOffer {
+  - id: ObjectId
+  - company_id: ObjectId
+  - category_id: ObjectId
+  - title: String
+  - description: Text
+  - requirements: Text
+  - location: String
+  - contract_type: String
+  - salary_range: String
+  - status: String
+  - published_at: Timestamp
+  - expires_at: Timestamp
+  --
+  + create()
+  + update()
+  + publish()
+  + close()
+}
+
+class Application {
+  - id: ObjectId
+  - candidate_id: ObjectId
+  - job_offer_id: ObjectId
+  - cv_file_id: ObjectId
+  - video_cv_id: ObjectId
+  - status: String
+  - cover_letter: Text
+  - approved_by: ObjectId
+  - approved_at: Timestamp
+  - created_at: Timestamp
+  --
+  + submit()
+  + updateStatus()
+  + approve()
+  + reject()
+}
+
+class CvFile {
+  - id: ObjectId
+  - user_id: ObjectId
+  - filename: String
+  - original_name: String
+  - path: String
+  - size: Integer
+  - mime_type: String
+  - moderation_status: String
+  - moderated_by: ObjectId
+  - moderated_at: Timestamp
+  - rejection_reason: Text
+  --
+  + upload()
+  + approve()
+  + reject()
+  + delete()
+}
+
+class VideoCv {
+  - id: ObjectId
+  - user_id: ObjectId
+  - filename: String
+  - path: String
+  - size: Integer
+  - duration: Integer
+  - moderation_status: String
+  - moderated_by: ObjectId
+  - moderated_at: Timestamp
+  --
+  + upload()
+  + approve()
+  + reject()
+}
+
+class Interview {
+  - id: ObjectId
+  - application_id: ObjectId
+  - scheduled_at: Timestamp
+  - location: String
+  - notes: Text
+  - status: String
+  - created_by: ObjectId
+  - modified_by: ObjectId
+  --
+  + schedule()
+  + modify()
+  + cancel()
+  + complete()
+}
+
+class Notification {
+  - id: ObjectId
+  - user_id: ObjectId
+  - type: String
+  - title: String
+  - message: Text
+  - data: JSON
+  - read_at: Timestamp
+  - created_at: Timestamp
+  --
+  + send()
+  + markAsRead()
+  + delete()
+}
+
+class Message {
+  - id: ObjectId
+  - sender_id: ObjectId
+  - receiver_id: ObjectId
+  - subject: String
+  - body: Text
+  - read_at: Timestamp
+  - created_at: Timestamp
+  --
+  + send()
+  + reply()
+  + markAsRead()
+}
+
+class ActivityLog {
+  - id: ObjectId
+  - user_id: ObjectId
+  - action: String
+  - target_type: String
+  - target_id: ObjectId
+  - details: JSON
+  - created_at: Timestamp
+  --
+  + log()
+  + getHistory()
+}
+
+class Flag {
+  - id: ObjectId
+  - reporter_id: ObjectId
+  - flaggable_type: String
+  - flaggable_id: ObjectId
+  - reason: String
+  - description: Text
+  - status: String
+  - reviewed_by: ObjectId
+  --
+  + create()
+  + review()
+  + resolve()
+}
+
+class PersonalAccessToken {
+  - id: ObjectId
+  - tokenable_id: ObjectId
+  - name: String
+  - token: String (hashed)
+  - abilities: Array
+  - last_used_at: Timestamp
+  - expires_at: Timestamp
+  - created_at: Timestamp
+  --
+  + create()
+  + revoke()
+  + validate()
+}
+
+' Relations
+User "1" -- "0..1" Profile : has
+User "1" -- "0..1" Company : has
+User "1" -- "*" CvFile : uploads
+User "1" -- "*" VideoCv : uploads
+User "1" -- "*" Notification : receives
+User "1" -- "*" Message : sends
+User "1" -- "*" ActivityLog : performs
+User "1" -- "*" PersonalAccessToken : owns
+
+Company "1" -- "*" JobOffer : publishes
+Category "1" -- "*" JobOffer : categorizes
+
+User "1" -- "*" Application : submits
+JobOffer "1" -- "*" Application : receives
+CvFile "1" -- "*" Application : attached to
+VideoCv "0..1" -- "*" Application : attached to
+
+Application "1" -- "0..1" Interview : scheduled for
+
+User "*" -- "*" Flag : reports
+
+@enduml
+
+
+'=====================================
+' DIAGRAMME DE SÉQUENCE - CANDIDATURE
+'=====================================
+@startuml sequence_application
+!theme plain
+title Diagramme de Séquence - Processus de Candidature
+
+actor "Candidat" as candidate
+participant "Frontend\n(React)" as frontend
+participant "API\n(Laravel)" as api
+participant "Base de\nDonnées" as db
+actor "Staff" as staff
+actor "Admin" as admin
+
+== Soumission de Candidature ==
+candidate -> frontend : Remplit formulaire\net upload CV
+frontend -> api : POST /api/v1/candidate/applications\n{job_id, cv_file, cover_letter}
+activate api
+
+api -> api : Valider données
+api -> api : Valider fichier CV\n(type, taille, virus scan)
+api -> db : Créer CvFile\n(status: pending)
+activate db
+db --> api : cv_file créé
+deactivate db
+
+api -> db : Créer Application\n(status: pending)
+activate db
+db --> api : application créée
+deactivate db
+
+api -> db : Créer Notification\npour Staff
+activate db
+db --> api : notification créée
+deactivate db
+
+api --> frontend : 201 Created\n{application_id, status}
+deactivate api
+frontend --> candidate : "Candidature soumise\nen attente de modération"
+
+== Modération par Staff ==
+staff -> frontend : Accède à\n/staff/cv-queue
+frontend -> api : GET /api/v1/staff/cv-queue
+activate api
+api -> db : Récupérer CVs\nstatus=pending
+activate db
+db --> api : Liste CVs
+deactivate db
+api --> frontend : {cvs: [...]}
+deactivate api
+frontend --> staff : Affiche liste CVs
+
+staff -> frontend : Consulte CV\net approuve
+frontend -> api : POST /api/v1/staff/cv/{id}/approve
+activate api
+
+api -> db : Update CvFile\n(status: staff_approved,\nmoderated_by: staff_id)
+activate db
+db --> api : CV mis à jour
+deactivate db
+
+api -> db : Update Application\n(status: staff_approved)
+activate db
+db --> api : Application mise à jour
+deactivate db
+
+api -> db : Créer ActivityLog\n(action: approve_cv)
+activate db
+db --> api : Log créé
+deactivate db
+
+api -> db : Créer Notification\npour Admin
+activate db
+db --> api : Notification créée
+deactivate db
+
+api -> db : Créer Notification\npour Candidat
+activate db
+db --> api : Notification créée
+deactivate db
+
+api --> frontend : 200 OK\n{message: "CV approved"}
+deactivate api
+frontend --> staff : "CV approuvé avec succès"
+
+== Approbation par Admin ==
+admin -> frontend : Accède à\n/admin/candidate-requests
+frontend -> api : GET /api/v1/admin/candidate-requests
+activate api
+api -> db : Récupérer Applications\nstatus=staff_approved
+activate db
+db --> api : Liste applications
+deactivate db
+api --> frontend : {applications: [...]}
+deactivate api
+frontend --> admin : Affiche demandes
+
+admin -> frontend : Consulte candidature\net approuve
+frontend -> api : POST /api/v1/admin/candidate-requests/{id}/approve
+activate api
+
+api -> db : Update Application\n(status: admin_approved,\napproved_by: admin_id)
+activate db
+db --> api : Application approuvée
+deactivate db
+
+api -> db : Créer ActivityLog
+activate db
+db --> api : Log créé
+deactivate db
+
+api -> db : Créer Notification\npour Candidat
+activate db
+db --> api : Notification créée
+deactivate db
+
+api --> frontend : 200 OK\n{message: "Application approved"}
+deactivate api
+frontend --> admin : "Candidature approuvée"
+
+== Planification d'Entretien ==
+admin -> frontend : Planifie entretien
+frontend -> api : POST /api/v1/admin/interviews\n{application_id, date, location}
+activate api
+
+api -> db : Créer Interview\n(status: scheduled)
+activate db
+db --> api : Interview créé
+deactivate db
+
+api -> db : Update Application\n(status: interview_scheduled)
+activate db
+db --> api : Application mise à jour
+deactivate db
+
+api -> db : Créer Notification\npour Candidat
+activate db
+db --> api : Notification créée
+deactivate db
+
+api --> frontend : 201 Created\n{interview}
+deactivate api
+frontend --> admin : "Entretien planifié"
+
+frontend -> candidate : Notification\n"Entretien planifié\nle {date} à {location}"
+
+@enduml
+
+
+'=====================================
+' DIAGRAMME DE SÉQUENCE - AUTHENTIFICATION
+'=====================================
+@startuml sequence_authentication
+!theme plain
+title Diagramme de Séquence - Authentification et Autorisation
+
+actor "Utilisateur" as user
+participant "Frontend\n(React)" as frontend
+participant "Auth Store\n(Zustand)" as store
+participant "API\n(Laravel)" as api
+participant "Sanctum\nMiddleware" as sanctum
+participant "Base de\nDonnées" as db
+
+== Connexion ==
+user -> frontend : Saisit email\net mot de passe
+frontend -> frontend : Valide formulaire\n(React Hook Form)
+frontend -> api : POST /api/v1/auth/login\n{email, password}
+activate api
+
+api -> api : Valider données
+api -> db : SELECT user\nWHERE email = ?
+activate db
+db --> api : User trouvé
+deactivate db
+
+api -> api : Vérifier password\nbcrypt::check()
+alt Password incorrect
+    api --> frontend : 401 Unauthorized\n{error: "Invalid credentials"}
+    frontend --> user : "Email ou mot de passe incorrect"
+else Password correct
+    api -> db : Créer PersonalAccessToken\n(Sanctum)
+    activate db
+    db --> api : Token créé
+    deactivate db
+    
+    api --> frontend : 200 OK\n{user, token}
+    deactivate api
+    
+    frontend -> store : setUser(user)\nsetToken(token)
+    store -> store : localStorage.setItem('token', token)
+    store --> frontend : State mis à jour
+    
+    frontend --> user : Redirection vers\ndashboard selon rôle
+end
+
+== Requête Authentifiée ==
+user -> frontend : Accède à page protégée
+frontend -> store : getToken()
+store --> frontend : token
+
+frontend -> api : GET /api/v1/candidate/profile\nHeader: Authorization: Bearer {token}
+activate api
+
+api -> sanctum : Vérifier token
+activate sanctum
+sanctum -> db : SELECT token\nWHERE token = hash(?)
+activate db
+db --> sanctum : Token trouvé
+deactivate db
+
+alt Token invalide ou expiré
+    sanctum --> api : Unauthorized
+    api --> frontend : 401 Unauthorized
+    frontend -> store : clearAuth()
+    frontend --> user : Redirection vers /login
+else Token valide
+    sanctum -> db : SELECT user\nWHERE id = tokenable_id
+    activate db
+    db --> sanctum : User trouvé
+    deactivate db
+    
+    sanctum --> api : Auth::user() disponible
+    deactivate sanctum
+    
+    api -> api : Vérifier rôle\n(CheckRole middleware)
+    
+    alt Rôle incorrect
+        api --> frontend : 403 Forbidden
+        frontend --> user : "Accès interdit"
+    else Rôle correct
+        api -> db : SELECT profile\nWHERE user_id = ?
+        activate db
+        db --> api : Profile données
+        deactivate db
+        
+        api --> frontend : 200 OK\n{profile}
+        deactivate api
+        frontend --> user : Affiche données profil
+    end
+end
+
+== Déconnexion ==
+user -> frontend : Clique "Se déconnecter"
+frontend -> api : POST /api/v1/auth/logout\nHeader: Authorization: Bearer {token}
+activate api
+
+api -> sanctum : Vérifier token
+activate sanctum
+sanctum --> api : Token valide
+deactivate sanctum
+
+api -> db : DELETE token\nWHERE id = current_token_id
+activate db
+db --> api : Token supprimé
+deactivate db
+
+api --> frontend : 200 OK\n{message: "Logged out"}
+deactivate api
+
+frontend -> store : clearAuth()
+store -> store : localStorage.removeItem('token')\nlocalStorage.removeItem('user')
+store --> frontend : State réinitialisé
+
+frontend --> user : Redirection vers /login
+
+@enduml
+
+
+'=====================================
+' DIAGRAMME DE SÉQUENCE - MODÉRATION STAFF
+'=====================================
+@startuml sequence_moderation
+!theme plain
+title Diagramme de Séquence - Processus de Modération (Staff)
+
+actor "Staff" as staff
+participant "Frontend\n(React)" as frontend
+participant "API\n(Laravel)" as api
+participant "Storage" as storage
+participant "Base de\nDonnées" as db
+actor "Admin" as admin
+actor "Candidat" as candidate
+
+== Consultation File d'Attente ==
+staff -> frontend : Accède à\n/staff/dashboard
+frontend -> api : GET /api/v1/staff/cv-queue
+activate api
+
+api -> db : SELECT cv_files\nWHERE moderation_status = 'pending'\nORDER BY created_at ASC
+activate db
+db --> api : Liste des CVs
+deactivate db
+
+api --> frontend : 200 OK\n{cvs: [...], count: 15}
+deactivate api
+
+frontend --> staff : Affiche 15 CVs\nen attente
+
+== Consultation CV Spécifique ==
+staff -> frontend : Clique sur CV\npour consulter
+frontend -> api : GET /api/v1/staff/cv/{id}
+activate api
+
+api -> db : SELECT cv_file\nWHERE id = ?
+activate db
+db --> api : CV details
+deactivate db
+
+api -> storage : Générer URL signée\npour téléchargement
+activate storage
+storage --> api : signed_url
+deactivate storage
+
+api --> frontend : 200 OK\n{cv, signed_url}
+deactivate api
+
+frontend --> staff : Affiche CV (PDF viewer)\navec boutons Approuver/Rejeter
+
+== Cas 1: Approbation ==
+staff -> frontend : Clique "Approuver"
+frontend -> api : POST /api/v1/staff/cv/{id}/approve
+activate api
+
+api -> db : UPDATE cv_files\nSET moderation_status = 'staff_approved',\nmoderated_by = {staff_id},\nmoderated_at = NOW()
+activate db
+db --> api : CV mis à jour
+deactivate db
+
+api -> db : UPDATE applications\nSET status = 'staff_approved'\nWHERE cv_file_id = {id}
+activate db
+db --> api : Applications mises à jour
+deactivate db
+
+api -> db : INSERT INTO activity_logs\n{user_id, action: 'approve_cv', target_id}
+activate db
+db --> api : Log créé
+deactivate db
+
+api -> db : INSERT INTO notifications\n{user_id: admin_id, type: 'new_approval'}
+activate db
+db --> api : Notification Admin créée
+deactivate db
+
+api -> db : INSERT INTO notifications\n{user_id: candidate_id,\ntype: 'cv_approved'}
+activate db
+db --> api : Notification Candidat créée
+deactivate db
+
+api --> frontend : 200 OK\n{message: "CV approved successfully"}
+deactivate api
+
+frontend --> staff : "CV approuvé"\nRetour à la file
+
+frontend -> admin : Notification temps réel\n"Nouvelle candidature\nà examiner"
+
+frontend -> candidate : Notification\n"Votre CV a été approuvé\npar notre équipe"
+
+== Cas 2: Rejet ==
+staff -> frontend : Clique "Rejeter"\net saisit raison
+frontend -> api : DELETE /api/v1/staff/cv/{id}\n{reason: "Contenu inapproprié"}
+activate api
+
+api -> db : SELECT cv_file\nWHERE id = ?
+activate db
+db --> api : CV details
+deactivate db
+
+api -> storage : Supprimer fichier\ndu stockage
+activate storage
+storage --> api : Fichier supprimé
+deactivate storage
+
+api -> db : UPDATE cv_files\nSET moderation_status = 'rejected',\nrejection_reason = ?,\nmoderated_by = {staff_id}
+activate db
+db --> api : CV rejeté
+deactivate db
+
+api -> db : UPDATE applications\nSET status = 'rejected'\nWHERE cv_file_id = {id}
+activate db
+db --> api : Applications rejetées
+deactivate db
+
+api -> db : INSERT INTO activity_logs\n{action: 'reject_cv', details}
+activate db
+db --> api : Log créé
+deactivate db
+
+api -> db : INSERT INTO notifications\n{user_id: candidate_id,\ntype: 'cv_rejected',\ndata: {reason}}
+activate db
+db --> api : Notification créée
+deactivate db
+
+api --> frontend : 200 OK\n{message: "CV deleted"}
+deactivate api
+
+frontend --> staff : "CV rejeté et supprimé"\nRetour à la file
+
+frontend -> candidate : Notification\n"Votre CV a été rejeté.\nRaison: {reason}"
+
+@enduml

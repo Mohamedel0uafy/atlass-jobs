@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-body text-text bg-bg antialiased dark:bg-gray-900 dark:text-gray-100;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display text-navy dark:text-white;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-teal text-white px-6 py-2.5 rounded-md font-medium transition-all duration-200 hover:bg-[#00897B] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed dark:bg-teal-light dark:hover:bg-teal;
+  }
+
+  .btn-outline {
+    @apply border-2 border-teal text-teal px-6 py-2.5 rounded-md font-medium transition-all duration-200 hover:bg-teal hover:text-white active:scale-[0.97] dark:border-teal-light dark:text-teal-light dark:hover:bg-teal-light dark:hover:text-white;
+  }
+
+  .btn-danger {
+    @apply bg-error text-white px-6 py-2.5 rounded-md font-medium transition-all duration-200 hover:bg-[#B71C1C] active:scale-[0.97];
+  }
+
+  .card {
+    @apply bg-white border border-border rounded-card shadow-card transition-all duration-200 dark:bg-gray-800 dark:border-gray-700;
+  }
+
+  .card-hover {
+    @apply hover:shadow-card-hover hover:-translate-y-1;
+  }
+
+  .input {
+    @apply w-full px-4 py-2.5 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-teal focus:border-transparent transition-all dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 dark:focus:ring-teal-light;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+  }
+
+  .badge-pending {
+    @apply bg-warning/10 text-warning dark:bg-warning/20;
+  }
+
+  .badge-approved {
+    @apply bg-success/10 text-success dark:bg-success/20;
+  }
+
+  .badge-rejected {
+    @apply bg-error/10 text-error dark:bg-error/20;
+  }
+
+  .badge-interview {
+    @apply bg-interview/10 text-interview dark:bg-interview/20;
+  }
+
+  .badge-info {
+    @apply bg-teal-light/10 text-teal-light dark:bg-teal-light/20;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

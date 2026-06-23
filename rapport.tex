@@ -1,0 +1,267 @@
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% Styles TikZ pour diagrammes
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=red!30]
+\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!30]
+\tikzstyle{decision} = [diamond, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=green!30]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\begin{document}
+\color{black}
+
+% Page de garde
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge \textbf{Atlass-Jobs}}\\[0.5cm]
+    {\Large Plateforme de Recrutement Full-Stack}\\[1.5cm]
+    
+    % \includegraphics[width=0.3\textwidth]{logo.png}\\[2cm]
+    
+    {\Large \textbf{Rapport de Projet}}\\[0.5cm]
+    {\large Développement d'une Application Web de Mise en Relation Professionnelle}\\[3cm]
+    
+    \begin{tabular}{ll}
+        \textbf{Réalisé par :} & [Nom de l'équipe/étudiant] \\
+        \textbf{Encadré par :} & [Nom de l'encadrant] \\
+        \textbf{Établissement :} & [Nom de l'établissement] \\
+        \textbf{Année universitaire :} & 2025-2026 \\
+    \end{tabular}
+    
+    \vfill
+    {\large \today}
+\end{titlepage}
+
+% Page de remerciements
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+[Texte des remerciements à personnaliser]
+
+\newpage
+
+% Résumé
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+Ce rapport présente le développement de \textbf{Atlass-Jobs}, une plateforme web complète de recrutement et de mise en relation professionnelle destinée à la région Souss-Massa au Maroc. Le projet implémente une architecture full-stack moderne avec Laravel 11 pour le backend et React 18 pour le frontend.
+
+
+La plateforme offre un système multi-rôles (Candidat, Entreprise, Staff, Administrateur) avec un processus d'approbation en deux étapes assurant la qualité du contenu. Elle intègre des fonctionnalités avancées telles que l'upload de CV (PDF et vidéo), un système de modération de contenu, la planification d'entretiens, des notifications en temps réel, et une authentification sécurisée avec support 2FA.
+
+Le système utilise SQLite pour le développement et supporte MongoDB pour la production, garantissant ainsi flexibilité et scalabilité. L'architecture respecte les principes SOLID et implémente des pratiques de sécurité robustes incluant la validation des fichiers, le scanning antivirus, et le contrôle d'accès basé sur les rôles (RBAC).
+
+\textbf{Mots-clés :} Plateforme de recrutement, Laravel, React, Full-Stack, Multi-rôles, Modération de contenu, API REST
+
+\newpage
+
+% Table des matières
+\tableofcontents
+\newpage
+
+% Liste des figures
+\listoffigures
+\newpage
+
+% Liste des tableaux
+\listoftables
+\newpage
+
+% Introduction
+\chapter{Introduction}
+
+\section{Contexte du projet}
+
+Dans un contexte économique en pleine transformation numérique, le recrutement traditionnel fait face à de nombreux défis : processus longs, difficulté de filtrage des candidatures, manque de transparence et coûts élevés. La région Souss-Massa au Maroc, avec son dynamisme économique croissant, nécessite une solution moderne et efficace pour connecter les talents aux opportunités professionnelles.
+
+\textbf{Atlass-Jobs} répond à cette problématique en proposant une plateforme digitale complète qui automatise et optimise le processus de recrutement tout en garantissant la qualité des interactions entre candidats et entreprises.
+
+\section{Problématique}
+
+Les plateformes de recrutement actuelles présentent plusieurs limitations :
+\begin{itemize}
+    \item Absence de filtrage efficace du contenu spam et inapproprié
+    \item Processus de validation manuel et chronophage
+    \item Manque d'outils de modération pour maintenir la qualité
+    \item Communication asynchrone entre les parties prenantes
+    \item Sécurité insuffisante des données personnelles
+\end{itemize}
+
+\section{Objectifs du projet}
+
+\subsection{Objectifs principaux}
+\begin{enumerate}
+    \item Développer une plateforme de recrutement sécurisée et scalable
+    \item Implémenter un système de modération en deux étapes (Staff puis Admin)
+    \item Offrir une expérience utilisateur fluide et responsive
+    \item Garantir la sécurité et la confidentialité des données
+    \item Faciliter la communication entre candidats et entreprises
+\end{enumerate}
+
+%========================================
+% CHAPITRE 2 : ANALYSE ET CONCEPTION
+%========================================
+\chapter{Analyse et Conception}
+
+\section{Analyse des besoins}
+
+\subsection{Besoins fonctionnels}
+
+\subsubsection{Candidats}
+\begin{itemize}
+    \item Inscription et création de profil
+    \item Upload de CV (PDF) et vidéo CV
+    \item Recherche et consultation des offres d'emploi
+    \item Soumission de candidatures
+    \item Suivi de l'état des candidatures
+    \item Réception de notifications
+\end{itemize}
+
+\subsubsection{Entreprises}
+\begin{itemize}
+    \item Inscription et validation du compte
+    \item Création et publication d'offres d'emploi
+    \item Consultation des candidatures reçues
+    \item Gestion des entretiens
+    \item Communication avec les candidats
+\end{itemize}
+
+\subsubsection{Staff (Modérateurs)}
+\begin{itemize}
+    \item Revue des CV soumis
+    \item Modération des vidéos CV
+    \item Validation des photos de profil
+    \item Détection et suppression de contenu inapproprié
+    \item Approbation pour transmission aux administrateurs
+\end{itemize}
+
+\subsubsection{Administrateurs}
+\begin{itemize}
+    \item Consultation des demandes approuvées par le staff
+    \item Validation finale des candidatures
+    \item Planification et modification des entretiens
+    \item Gestion des comptes entreprises
+    \item Gestion des membres du staff
+    \item Consultation des statistiques globales
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{10cm}|}
+\hline
+\textbf{Critère} & \textbf{Spécification} \\
+\hline
+Performance & Temps de réponse < 2 secondes pour 90\% des requêtes \\
+\hline
+Sécurité & HTTPS obligatoire, authentification par token, validation des fichiers, scanning antivirus \\
+\hline
+Disponibilité & Taux de disponibilité > 99\% \\
+\hline
+Scalabilité & Support jusqu'à 10,000 utilisateurs simultanés \\
+\hline
+Compatibilité & Navigateurs modernes (Chrome, Firefox, Safari, Edge) \\
+\hline
+Responsive Design & Support mobile, tablette et desktop \\
+\hline
+Accessibilité & Conformité WCAG 2.1 niveau AA \\
+\hline
+\end{tabular}
+\caption{Exigences non fonctionnelles}
+\label{tab:non-functional-requirements}
+\end{table}
+
+
+\section{Identification des acteurs}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{11cm}|}
+\hline
+\textbf{Acteur} & \textbf{Description} \\
+\hline
+Candidat & Chercheur d'emploi souhaitant postuler aux offres \\
+\hline
+Entreprise & Organisation publiant des offres et recrutant \\
+\hline
+Staff & Modérateur vérifiant la qualité du contenu \\
+\hline
+Administrateur & Gestionnaire de la plateforme avec tous les privilèges \\
+\hline
+\end{tabular}
+\caption{Acteurs du système}
+\label{tab:actors}
+\end{table}
+
+\section{Diagrammes UML}
+
+\subsection{Diagramme de cas d'utilisation}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.9\textwidth}{
+        \centering
+        \vspace{2cm}
+        \textbf{[INSÉRER DIAGRAMME DE CAS D'UTILISATION ICI]}
+        
+        \vspace{0.5cm}
+        Le diagramme doit inclure :
+        \begin{itemize}
+            \item Acteurs : Candidat, Entreprise, Staff, Admin
+            \item Cas d'utilisation Candidat : S'inscrire, Postuler, Upload CV
+            \item Cas d'utilisation Entreprise : Publier offre, Gérer candidatures
+            \item Cas d'utilisation Staff : Modérer contenu, Approuver CV
+            \item Cas d'utilisation Admin : Valider demandes, Planifier entretiens
+        \end{itemize}
+        \vspace{2cm}
+    }}
+    \caption{Diagramme de cas d'utilisation global}
+    \label{fig:use-case-diagram}
+\end{figure}
+
+\subsection{Diagramme de classes}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.9\textwidth}{
+        \centering
+        \vspace{2cm}
+        \textbf{[INSÉRER DIAGRAMME DE CLASSES ICI]}
+        
+        \vspace{0.5cm}
+        Classes principales à inclure :
+        \begin{itemize}
+            \item User (id, email, password, role, two\_factor\_enabled)
+            \item Profile (user\_id, first\_name, last\_name, phone, address)
+            \item Company (user\_id, name, sector, approval\_status)
+            \item JobOffer (company\_id, title, description, category\_id)
+            \item Application (candidate\_id, job\_id, status, cv\_file\_id)
+            \item CvFile (user\_id, filename, path, moderation\_status)
+            \item Interview (application\_id, scheduled\_at, location)
+        \end{itemize}
+        \vspace{2cm}
+    }}
+    \caption{Diagramme de classes du système}
+    \label{fig:class-diagram}
+\end{figure}
+
+\newpage
+
+\end{document}

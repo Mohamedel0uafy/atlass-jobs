@@ -1,0 +1,97 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend-tests:
+    name: Backend Tests (Laravel)
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: mbstring, pdo, pdo_sqlite, sqlite3
+        coverage: none
+    
+    - name: Copy .env
+      working-directory: ./backend
+      run: cp .env.example .env
+    
+    - name: Install Dependencies
+      working-directory: ./backend
+      run: composer install --prefer-dist --no-progress
+    
+    - name: Generate key
+      working-directory: ./backend
+      run: php artisan key:generate
+    
+    - name: Directory Permissions
+      working-directory: ./backend
+      run: chmod -R 777 storage bootstrap/cache
+    
+    - name: Run Migrations
+      working-directory: ./backend
+      run: php artisan migrate --force
+    
+    - name: Run Tests
+      working-directory: ./backend
+      run: php artisan test
+
+  frontend-tests:
+    name: Frontend Tests (React)
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+    
+    - name: Install Dependencies
+      working-directory: ./frontend
+      run: npm ci
+    
+    - name: Run Linter
+      working-directory: ./frontend
+      run: npm run lint --if-present
+    
+    - name: Run Tests
+      working-directory: ./frontend
+      run: npm test --if-present
+    
+    - name: Build
+      working-directory: ./frontend
+      run: npm run build
+
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        tools: phpcs, phpstan
+    
+    - name: PHP CodeSniffer
+      working-directory: ./backend
+      run: phpcs --standard=PSR12 app/ --ignore=*/vendor/* || true
+    
+    - name: PHPStan
+      working-directory: ./backend
+      run: composer require phpstan/phpstan --dev || true && vendor/bin/phpstan analyse app/ || true

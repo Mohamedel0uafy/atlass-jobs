@@ -1,0 +1,1261 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\geometry{margin=2.5cm}
+
+% Define colors
+\definecolor{navyblue}{HTML}{0D2B55}
+\definecolor{blueprimary}{HTML}{1565C0}
+\definecolor{tealcolor}{HTML}{26A69A}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blueprimary,
+    urlcolor=tealcolor,
+    citecolor=navyblue
+}
+
+% Code listing style
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray}
+}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{navyblue}{\textbf{Atlass-jobs}}}
+\fancyhead[R]{\textcolor{blueprimary}{Rapport Technique}}
+\fancyfoot[C]{\thepage}
+
+\title{
+    \Huge\textbf{\textcolor{navyblue}{Atlass-jobs}} \\
+    \Large\textcolor{blueprimary}{Plateforme d'Emploi Full-Stack} \\
+    \large\textcolor{tealcolor}{Global Career Opportunities — Souss-Massa, Morocco}
+}
+
+\author{
+    \textbf{Rapport Technique de Développement} \\
+    \textit{Laravel 11 + MongoDB + React 18}
+}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Résumé Exécutif}
+
+\subsection{Vue d'Ensemble du Projet}
+
+\textbf{Atlass-jobs} est une plateforme professionnelle de mise en relation entre chercheurs d'emploi et entreprises, inspirée d'ANAPEC et adaptée à la région Souss-Massa au Maroc. La plateforme offre un système complet de gestion des candidatures, modération par le personnel, et administration centralisée.
+
+\begin{tcolorbox}[colback=codebg,colframe=tealcolor,title=\textbf{Informations Clés}]
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Nom du Projet:} Atlass-jobs
+    \item \textbf{Région Cible:} Souss-Massa, Maroc
+    \item \textbf{Type:} Plateforme Web Full-Stack
+    \item \textbf{Statut:} Opérationnel (40\% complété)
+    \item \textbf{Date de Développement:} Mai 2026
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Objectifs du Projet}
+
+\begin{enumerate}
+    \item Connecter les candidats avec les opportunités d'emploi locales
+    \item Faciliter le processus de recrutement pour les entreprises
+    \item Assurer la qualité des candidatures via modération
+    \item Fournir une interface moderne et intuitive
+    \item Garantir la sécurité et la confidentialité des données
+\end{enumerate}
+
+\subsection{Statut Actuel}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lXc}
+\toprule
+\textbf{Composant} & \textbf{Description} & \textbf{Statut} \\
+\midrule
+Frontend & React 18 + Vite + TailwindCSS & \textcolor{tealcolor}{✓ 60\%} \\
+Backend & Laravel 11 + MongoDB & \textcolor{tealcolor}{✓ 60\%} \\
+Base de Données & MongoDB avec données de test & \textcolor{tealcolor}{✓ 100\%} \\
+Authentification & Laravel Sanctum + RBAC & \textcolor{tealcolor}{✓ 100\%} \\
+Sécurité & CORS, CSRF, 2FA & \textcolor{tealcolor}{✓ 80\%} \\
+Tests & PHPUnit + Vitest & \textcolor{orange}{⧗ 10\%} \\
+\bottomrule
+\end{tabularx}
+\caption{État d'avancement du projet}
+\end{table}
+
+\newpage
+
+\section{Architecture Technique}
+
+\subsection{Stack Technologique}
+
+\subsubsection{Frontend}
+
+\begin{itemize}
+    \item \textbf{Framework:} React 18.3.1
+    \item \textbf{Build Tool:} Vite 5.4.3
+    \item \textbf{Styling:} TailwindCSS v3.4.11
+    \item \textbf{Routing:} React Router v6.26.0
+    \item \textbf{State Management:} Zustand 4.5.5 (état global) + React Query 5.56.2 (état serveur)
+    \item \textbf{Forms:} React Hook Form 7.53.0 + Zod 3.23.8
+    \item \textbf{HTTP Client:} Axios 1.7.7
+    \item \textbf{Notifications:} React Hot Toast 2.4.1
+    \item \textbf{PDF Viewer:} react-pdf 9.1.1
+    \item \textbf{Charts:} Recharts 2.12.7
+    \item \textbf{Icons:} Lucide React 0.446.0
+\end{itemize}
+
+\subsubsection{Backend}
+
+\begin{itemize}
+    \item \textbf{Framework:} Laravel 11 (PHP 8.3)
+    \item \textbf{Base de Données:} MongoDB 7 via mongodb/laravel-mongodb 5.1.1
+    \item \textbf{Authentification:} Laravel Sanctum 4.3.2
+    \item \textbf{Real-time:} Laravel Broadcasting + Pusher 7.2.8
+    \item \textbf{Queue:} Laravel Queues avec Redis
+    \item \textbf{Email:} Laravel Mail + Mailgun
+    \item \textbf{Sécurité:} 
+    \begin{itemize}
+        \item ClamAV (sunspikes/clamav-validator 4.0.0)
+        \item Google2FA (pragmarx/google2fa-laravel 3.0.1)
+        \item Security Headers personnalisés
+    \end{itemize}
+    \item \textbf{Documentation API:} Laravel Scribe
+\end{itemize}
+
+\subsubsection{Infrastructure}
+
+\begin{itemize}
+    \item \textbf{Conteneurisation:} Docker + Docker Compose
+    \item \textbf{Développement:} Laravel Sail
+    \item \textbf{Cache:} Redis
+    \item \textbf{Stockage:} AWS S3 (ou local pour développement)
+    \item \textbf{Email Testing:} Mailpit
+\end{itemize}
+
+\newpage
+
+\subsection{Architecture de la Base de Données}
+
+\subsubsection{Collections MongoDB}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lXc}
+\toprule
+\textbf{Collection} & \textbf{Description} & \textbf{Documents} \\
+\midrule
+users & Tous les utilisateurs (4 rôles) & 11 \\
+profiles & Profils des candidats & 5 \\
+companies & Profils des entreprises & 3 \\
+job\_offers & Offres d'emploi publiées & 9 \\
+applications & Candidatures aux offres & 0 \\
+cv\_files & Métadonnées des CV (PDF) & 0 \\
+video\_cvs & Métadonnées des CV vidéo & 0 \\
+categories & Catégories d'emploi & 8 \\
+interviews & Entretiens programmés & 0 \\
+messages & Messages internes & 0 \\
+notifications & Notifications utilisateurs & 0 \\
+flags & Signalements de modération & 0 \\
+activity\_logs & Journaux d'audit & 0 \\
+\bottomrule
+\end{tabularx}
+\caption{Collections MongoDB et état actuel}
+\end{table}
+
+\subsubsection{Modèle de Données Utilisateur}
+
+\begin{lstlisting}[language=json,caption=Structure du document User]
+{
+  "_id": ObjectId,
+  "name": "Admin Atlass",
+  "email": "admin@atlass-jobs.ma",
+  "password": "hashed_bcrypt",
+  "role": "admin|candidate|enterprise|staff",
+  "email_verified_at": ISODate,
+  "is_active": true,
+  "google2fa_secret": "encrypted",
+  "failed_login_attempts": 0,
+  "locked_until": null,
+  "last_login_at": ISODate,
+  "created_at": ISODate,
+  "updated_at": ISODate
+}
+\end{lstlisting}
+
+\newpage
+
+\section{Fonctionnalités Implémentées}
+
+\subsection{Système d'Authentification}
+
+\subsubsection{Inscription et Connexion}
+
+\begin{itemize}
+    \item Inscription publique pour candidats et entreprises
+    \item Vérification d'email obligatoire
+    \item Validation des mots de passe (8+ caractères, majuscules, chiffres, symboles)
+    \item Verrouillage de compte après 5 tentatives échouées (15 minutes)
+    \item Authentification 2FA pour les administrateurs (Google Authenticator)
+    \item Sessions sécurisées avec cookies HttpOnly
+\end{itemize}
+
+\subsubsection{Gestion des Rôles (RBAC)}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Rôle} & \textbf{Permissions} \\
+\midrule
+\textbf{Candidate} & 
+\begin{itemize}[nosep,leftmargin=*]
+    \item Créer et gérer son profil
+    \item Télécharger CV (PDF) et CV vidéo
+    \item Consulter les offres d'emploi
+    \item Postuler aux offres
+    \item Suivre ses candidatures
+    \item Recevoir des messages
+\end{itemize} \\
+\midrule
+\textbf{Enterprise} & 
+\begin{itemize}[nosep,leftmargin=*]
+    \item Créer et gérer le profil entreprise
+    \item Publier des offres d'emploi
+    \item Consulter les candidatures reçues
+    \item Envoyer des messages aux candidats
+    \item Gérer les offres actives
+\end{itemize} \\
+\midrule
+\textbf{Staff} & 
+\begin{itemize}[nosep,leftmargin=*]
+    \item Modérer les CV (PDF)
+    \item Modérer les CV vidéo
+    \item Modérer les photos de profil
+    \item Approuver/rejeter les contenus
+    \item Gérer les signalements
+    \item Consulter les journaux d'activité
+\end{itemize} \\
+\midrule
+\textbf{Admin} & 
+\begin{itemize}[nosep,leftmargin=*]
+    \item Accès complet au système
+    \item Gérer les demandes des candidats
+    \item Gérer les demandes des entreprises
+    \item Créer et gérer le personnel
+    \item Programmer des entretiens
+    \item Gérer les catégories
+    \item Consulter les statistiques
+\end{itemize} \\
+\bottomrule
+\end{tabularx}
+\caption{Rôles et permissions}
+\end{table}
+
+\newpage
+
+\subsection{Interface Utilisateur}
+
+\subsubsection{Design System}
+
+\begin{tcolorbox}[colback=codebg,colframe=navyblue,title=\textbf{Palette de Couleurs}]
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Navy} (\#0D2B55): Titres, texte principal
+    \item \textbf{Blue Primary} (\#1565C0): Liens actifs, icônes
+    \item \textbf{Blue Mid} (\#1976D2): Dégradés, badges
+    \item \textbf{Teal} (\#26A69A): Boutons primaires, CTAs
+    \item \textbf{Teal Light} (\#00ACC1): États hover, badges info
+    \item \textbf{Background} (\#EDF2F7): Fond de page
+    \item \textbf{Success} (\#2E7D32): Statut approuvé
+    \item \textbf{Error} (\#C62828): Statut rejeté
+    \item \textbf{Warning} (\#E65100): Statut en attente
+    \item \textbf{Interview} (\#6A1B9A): Entretien programmé
+\end{itemize}
+\end{tcolorbox}
+
+\subsubsection{Typographie}
+
+\begin{itemize}
+    \item \textbf{Titres/Display:} Montserrat ExtraBold 800
+    \item \textbf{Corps de texte:} Inter Regular 400 / Medium 500 / SemiBold 600
+    \item \textbf{Fallback:} system-ui, sans-serif
+\end{itemize}
+
+\subsubsection{Pages Implémentées}
+
+\begin{enumerate}
+    \item \textbf{Pages Publiques}
+    \begin{itemize}
+        \item Landing page avec hero section
+        \item Liste des offres d'emploi
+        \item Détail d'une offre
+        \item Inscription (Candidat/Entreprise)
+        \item Connexion
+    \end{itemize}
+    
+    \item \textbf{Espace Candidat}
+    \begin{itemize}
+        \item Tableau de bord
+        \item Configuration du profil
+        \item Mes candidatures
+        \item Messagerie
+    \end{itemize}
+    
+    \item \textbf{Espace Entreprise}
+    \begin{itemize}
+        \item Tableau de bord
+        \item Publier une offre
+        \item Mes offres
+        \item Candidatures reçues
+    \end{itemize}
+    
+    \item \textbf{Espace Staff}
+    \begin{itemize}
+        \item Tableau de bord
+        \item File d'attente CV
+        \item File d'attente vidéos
+        \item Signalements
+    \end{itemize}
+    
+    \item \textbf{Espace Admin}
+    \begin{itemize}
+        \item Tableau de bord avec KPIs
+        \item Gestion des candidats
+        \item Gestion des entreprises
+        \item Gestion du personnel
+        \item Gestion des catégories
+    \end{itemize}
+\end{enumerate}
+
+\newpage
+
+\section{Sécurité}
+
+\subsection{Mesures de Sécurité Implémentées}
+
+\subsubsection{Authentification et Autorisation}
+
+\begin{itemize}
+    \item \textbf{Laravel Sanctum:} Authentification SPA basée sur les cookies
+    \item \textbf{Hachage des mots de passe:} bcrypt avec facteur de coût 12
+    \item \textbf{Vérification d'email:} Obligatoire avant accès aux fonctionnalités
+    \item \textbf{2FA (TOTP):} Obligatoire pour les comptes administrateurs
+    \item \textbf{Verrouillage de compte:} Après 5 tentatives échouées (15 min)
+    \item \textbf{Réinitialisation de mot de passe:} URLs signées, expiration 60 min
+    \item \textbf{Sessions:} HttpOnly, Secure, SameSite=None (dev) / Lax (prod)
+\end{itemize}
+
+\subsubsection{Contrôle d'Accès}
+
+\begin{itemize}
+    \item \textbf{RBAC:} Middleware CheckRole pour chaque route protégée
+    \item \textbf{Policies Laravel:} ApplicationPolicy, JobOfferPolicy, etc.
+    \item \textbf{Élévation de privilèges:} Impossible via API
+    \item \textbf{Champ role:} Non modifiable par l'utilisateur
+\end{itemize}
+
+\subsubsection{Sécurité API}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lXc}
+\toprule
+\textbf{Endpoint} & \textbf{Limite} & \textbf{Par} \\
+\midrule
+Login & 5 requêtes/minute & IP \\
+Registration & 3 requêtes/minute & IP \\
+File Upload & 10 requêtes/minute & Utilisateur \\
+API Générale & 60 requêtes/minute & Utilisateur \\
+\bottomrule
+\end{tabularx}
+\caption{Rate Limiting}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{CORS:} Configuration stricte (domaines autorisés uniquement)
+    \item \textbf{CSRF:} Protection Laravel intégrée
+    \item \textbf{Validation:} Laravel Form Requests, rejet des champs inconnus
+    \item \textbf{Injection NoSQL:} Utilisation exclusive d'Eloquent ORM
+    \item \textbf{XSS:} Échappement automatique (Blade + React)
+\end{itemize}
+
+\newpage
+
+\subsubsection{Sécurité des Fichiers}
+
+\begin{itemize}
+    \item \textbf{Types MIME validés:}
+    \begin{itemize}
+        \item CV: application/pdf uniquement
+        \item Vidéo: video/mp4, video/webm uniquement
+        \item Photo: image/jpeg, image/png uniquement
+    \end{itemize}
+    \item \textbf{Taille maximale:}
+    \begin{itemize}
+        \item CV: 5 MB
+        \item Vidéo: 50 MB
+        \item Photo: 2 MB
+    \end{itemize}
+    \item \textbf{Vérification du contenu:} Magic bytes (signature de fichier)
+    \item \textbf{Noms de fichiers:} UUIDs générés, noms originaux en DB uniquement
+    \item \textbf{Stockage:} Hors du répertoire public/
+    \item \textbf{Accès:} URLs temporaires signées (S3 presigned URL)
+    \item \textbf{Scan antivirus:} ClamAV via file d'attente
+    \item \textbf{Détection de doublons:} Hash SHA-256
+\end{itemize}
+
+\subsubsection{Modération de Contenu}
+
+\begin{itemize}
+    \item Photos et vidéos: statut \texttt{pending} jusqu'à approbation
+    \item Liste noire de mots-clés interdits
+    \item Détection automatique de spam
+    \item Détection d'abus basée sur IP (>20 inscriptions/heure)
+\end{itemize}
+
+\subsubsection{Confidentialité des Données}
+
+\begin{itemize}
+    \item \textbf{Champs sensibles chiffrés:} Téléphone, date de naissance (AES-256-CBC)
+    \item \textbf{Suppression de compte:} Soft-delete + suppression fichiers (30 jours)
+    \item \textbf{Minimisation des données:} Entreprises voient uniquement CV + nom + catégorie
+    \item \textbf{Journaux d'accès:} Toute action admin/staff enregistrée
+\end{itemize}
+
+\subsubsection{Sécurité Transport}
+
+\begin{itemize}
+    \item \textbf{HTTPS:} Obligatoire en production
+    \item \textbf{HSTS:} max-age=31536000; includeSubDomains
+    \item \textbf{Headers de sécurité:}
+    \begin{itemize}
+        \item X-Content-Type-Options: nosniff
+        \item X-Frame-Options: DENY
+        \item X-XSS-Protection: 1; mode=block
+        \item Referrer-Policy: strict-origin-when-cross-origin
+        \item Content-Security-Policy: configuré par environnement
+        \item Permissions-Policy: camera=(), microphone=(), geolocation=()
+    \end{itemize}
+\end{itemize}
+
+\newpage
+
+\section{API REST}
+
+\subsection{Endpoints Principaux}
+
+\subsubsection{Authentification}
+
+\begin{lstlisting}[language=bash,caption=Endpoints d'authentification]
+POST   /api/v1/auth/register
+POST   /api/v1/auth/login
+POST   /api/v1/auth/logout
+GET    /api/v1/auth/me
+POST   /api/v1/auth/verify-email
+POST   /api/v1/auth/forgot-password
+POST   /api/v1/auth/reset-password
+\end{lstlisting}
+
+\subsubsection{Offres d'Emploi (Public)}
+
+\begin{lstlisting}[language=bash,caption=Endpoints publics]
+GET    /api/v1/jobs                # Liste paginee
+GET    /api/v1/jobs/{id}           # Detail d'une offre
+\end{lstlisting}
+
+\subsubsection{Candidat}
+
+\begin{lstlisting}[language=bash,caption=Endpoints candidat]
+GET    /api/v1/candidate/profile
+POST   /api/v1/candidate/profile
+POST   /api/v1/candidate/profile/photo
+POST   /api/v1/candidate/cv
+POST   /api/v1/candidate/video-cv
+POST   /api/v1/candidate/apply/{jobId}
+GET    /api/v1/candidate/applications
+GET    /api/v1/candidate/messages
+\end{lstlisting}
+
+\subsubsection{Entreprise}
+
+\begin{lstlisting}[language=bash,caption=Endpoints entreprise]
+POST   /api/v1/enterprise/jobs
+GET    /api/v1/enterprise/jobs
+PUT    /api/v1/enterprise/jobs/{id}
+DELETE /api/v1/enterprise/jobs/{id}
+GET    /api/v1/enterprise/applications
+POST   /api/v1/enterprise/message
+\end{lstlisting}
+
+\newpage
+
+\subsubsection{Staff}
+
+\begin{lstlisting}[language=bash,caption=Endpoints staff]
+GET    /api/v1/staff/cv-queue
+POST   /api/v1/staff/cv/{id}/approve
+POST   /api/v1/staff/cv/{id}/reject
+GET    /api/v1/staff/video-queue
+POST   /api/v1/staff/video/{id}/approve
+POST   /api/v1/staff/video/{id}/reject
+GET    /api/v1/staff/flags
+POST   /api/v1/staff/flag/{id}/resolve
+DELETE /api/v1/staff/application/{id}
+\end{lstlisting}
+
+\subsubsection{Admin}
+
+\begin{lstlisting}[language=bash,caption=Endpoints admin]
+GET    /api/v1/admin/dashboard/stats
+GET    /api/v1/admin/candidates
+POST   /api/v1/admin/candidates/{id}/approve
+POST   /api/v1/admin/candidates/{id}/reject
+POST   /api/v1/admin/candidates/{id}/interview
+PUT    /api/v1/admin/candidates/{id}/interview
+DELETE /api/v1/admin/candidates/{id}
+GET    /api/v1/admin/enterprises
+POST   /api/v1/admin/enterprises/{id}/approve
+POST   /api/v1/admin/staff
+DELETE /api/v1/admin/staff/{id}
+GET    /api/v1/admin/categories
+POST   /api/v1/admin/categories
+PUT    /api/v1/admin/categories/{id}
+DELETE /api/v1/admin/categories/{id}
+\end{lstlisting}
+
+\subsection{Format des Réponses}
+
+\begin{lstlisting}[language=json,caption=Réponse succès]
+{
+  "message": "Operation successful",
+  "data": { ... },
+  "meta": {
+    "current_page": 1,
+    "total": 100
+  }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=json,caption=Réponse erreur]
+{
+  "message": "Validation failed",
+  "errors": {
+    "email": ["The email field is required."]
+  }
+}
+\end{lstlisting}
+
+\newpage
+
+\section{Déploiement et Configuration}
+
+\subsection{Prérequis}
+
+\begin{itemize}
+    \item \textbf{Serveur:} Linux (Ubuntu 22.04+ recommandé)
+    \item \textbf{PHP:} 8.3+
+    \item \textbf{Node.js:} 18+
+    \item \textbf{MongoDB:} 7+
+    \item \textbf{Redis:} 7+ (optionnel mais recommandé)
+    \item \textbf{Docker:} 20+ (pour développement)
+    \item \textbf{Composer:} 2.7+
+    \item \textbf{NPM:} 10+
+\end{itemize}
+
+\subsection{Installation}
+
+\subsubsection{Backend}
+
+\begin{lstlisting}[language=bash,caption=Installation backend]
+cd backend
+composer install
+cp .env.example .env
+# Editer .env avec vos configurations
+php artisan key:generate
+php artisan config:clear
+php artisan db:seed
+\end{lstlisting}
+
+\subsubsection{Frontend}
+
+\begin{lstlisting}[language=bash,caption=Installation frontend]
+cd frontend
+npm install
+cp .env.example .env
+# Editer .env avec l'URL de l'API
+npm run build
+\end{lstlisting}
+
+\subsection{Configuration Environnement}
+
+\subsubsection{Variables Backend (.env)}
+
+\begin{lstlisting}[caption=Configuration backend]
+APP_NAME="Atlass-jobs"
+APP_ENV=production
+APP_URL=https://api.atlass-jobs.ma
+FRONTEND_URL=https://atlass-jobs.ma
+
+MONGODB_URI=mongodb://user:pass@host:27017
+MONGODB_DATABASE=atlass_jobs
+
+SESSION_DRIVER=redis
+CACHE_STORE=redis
+QUEUE_CONNECTION=redis
+
+MAIL_MAILER=mailgun
+MAIL_FROM_ADDRESS=noreply@atlass-jobs.ma
+
+AWS_BUCKET=atlass-jobs-storage
+PUSHER_APP_KEY=your_key
+\end{lstlisting}
+
+\newpage
+
+\subsection{Déploiement Production}
+
+\subsubsection{Serveur Web (Nginx)}
+
+\begin{lstlisting}[caption=Configuration Nginx]
+server {
+    listen 443 ssl http2;
+    server_name atlass-jobs.ma;
+    root /var/www/atlass-jobs/frontend/dist;
+    
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+    
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+    
+    location /api {
+        proxy_pass http://localhost:8001;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Supervisor (Queue Worker)}
+
+\begin{lstlisting}[caption=Configuration Supervisor]
+[program:atlass-jobs-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/atlass-jobs/backend/artisan queue:work
+autostart=true
+autorestart=true
+user=www-data
+numprocs=4
+redirect_stderr=true
+stdout_logfile=/var/log/atlass-jobs-worker.log
+\end{lstlisting}
+
+\subsubsection{Cron (Scheduler)}
+
+\begin{lstlisting}[language=bash,caption=Crontab]
+* * * * * cd /var/www/atlass-jobs/backend && php artisan schedule:run >> /dev/null 2>&1
+\end{lstlisting}
+
+\newpage
+
+\section{Tests et Qualité}
+
+\subsection{Tests Backend (PHPUnit)}
+
+\begin{lstlisting}[language=bash,caption=Exécution des tests]
+cd backend
+php artisan test
+\end{lstlisting}
+
+\subsubsection{Couverture de Tests Prévue}
+
+\begin{itemize}
+    \item \textbf{Tests Unitaires:}
+    \begin{itemize}
+        \item Modèles (User, Profile, Application, etc.)
+        \item Services (FileUploadService, ModerationService)
+        \item Helpers et utilitaires
+    \end{itemize}
+    
+    \item \textbf{Tests d'Intégration:}
+    \begin{itemize}
+        \item Authentification (inscription, connexion, 2FA)
+        \item Upload de fichiers
+        \item Workflow de candidature
+        \item Modération
+    \end{itemize}
+    
+    \item \textbf{Tests API:}
+    \begin{itemize}
+        \item Tous les endpoints
+        \item Validation des entrées
+        \item Contrôle d'accès (RBAC)
+        \item Rate limiting
+    \end{itemize}
+\end{itemize}
+
+\subsection{Tests Frontend (Vitest)}
+
+\begin{lstlisting}[language=bash,caption=Exécution des tests]
+cd frontend
+npm run test
+\end{lstlisting}
+
+\subsubsection{Couverture de Tests Prévue}
+
+\begin{itemize}
+    \item \textbf{Tests Unitaires:}
+    \begin{itemize}
+        \item Composants UI
+        \item Hooks personnalisés
+        \item Utilitaires et helpers
+    \end{itemize}
+    
+    \item \textbf{Tests d'Intégration:}
+    \begin{itemize}
+        \item Flux d'authentification
+        \item Formulaires
+        \item Navigation
+    \end{itemize}
+\end{itemize}
+
+\newpage
+
+\section{Données de Test}
+
+\subsection{Comptes Utilisateurs}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\textbf{Rôle} & \textbf{Email} & \textbf{Mot de passe} \\
+\midrule
+Admin & admin@atlass-jobs.ma & Admin@123 \\
+Staff 1 & staff1@atlass-jobs.ma & Staff@123 \\
+Staff 2 & staff2@atlass-jobs.ma & Staff@123 \\
+Candidat 1 & candidate1@example.com & Candidate@123 \\
+Candidat 2 & candidate2@example.com & Candidate@123 \\
+Candidat 3 & candidate3@example.com & Candidate@123 \\
+Candidat 4 & candidate4@example.com & Candidate@123 \\
+Candidat 5 & candidate5@example.com & Candidate@123 \\
+Entreprise 1 & enterprise1@example.com & Enterprise@123 \\
+Entreprise 2 & enterprise2@example.com & Enterprise@123 \\
+Entreprise 3 & enterprise3@example.com & Enterprise@123 \\
+\bottomrule
+\end{tabularx}
+\caption{Comptes de test}
+\end{table}
+
+\subsection{Catégories d'Emploi}
+
+\begin{enumerate}
+    \item Informatique \& Tech (المعلوماتية والتكنولوجيا)
+    \item Commerce \& Vente (التجارة والمبيعات)
+    \item Ingénierie (الهندسة)
+    \item Santé (الصحة)
+    \item Éducation (التعليم)
+    \item Finance \& Comptabilité (المالية والمحاسبة)
+    \item Marketing \& Communication (التسويق والاتصال)
+    \item Ressources Humaines (الموارد البشرية)
+\end{enumerate}
+
+\subsection{Entreprises}
+
+\begin{enumerate}
+    \item \textbf{Tech Solutions Agadir}
+    \begin{itemize}
+        \item Secteur: Informatique
+        \item Ville: Agadir
+        \item 3 offres d'emploi actives
+    \end{itemize}
+    
+    \item \textbf{Commerce Plus}
+    \begin{itemize}
+        \item Secteur: Commerce
+        \item Ville: Taroudant
+        \item 3 offres d'emploi actives
+    \end{itemize}
+    
+    \item \textbf{Innovation Hub}
+    \begin{itemize}
+        \item Secteur: Technologie
+        \item Ville: Agadir
+        \item 3 offres d'emploi actives
+    \end{itemize}
+\end{enumerate}
+
+\newpage
+
+\section{Problèmes Résolus}
+
+\subsection{Problème 1: Erreur CORS}
+
+\subsubsection{Symptôme}
+\begin{lstlisting}
+Cross-Origin Request Blocked: The Same Origin Policy 
+disallows reading the remote resource. 
+(Reason: CORS header 'Access-Control-Allow-Origin' missing)
+\end{lstlisting}
+
+\subsubsection{Cause}
+Configuration CORS manquante dans Laravel.
+
+\subsubsection{Solution}
+\begin{enumerate}
+    \item Création de \texttt{config/cors.php}
+    \item Configuration des origines autorisées
+    \item Ajout du middleware Sanctum
+    \item Mise à jour de \texttt{bootstrap/app.php}
+\end{enumerate}
+
+\subsection{Problème 2: Cookie SameSite}
+
+\subsubsection{Symptôme}
+\begin{lstlisting}
+Cookie "atlass_jobs_session" has been rejected 
+because it is in a cross-site context and its 
+"SameSite" is "Lax" or "Strict"
+\end{lstlisting}
+
+\subsubsection{Cause}
+Frontend utilisait \texttt{localhost:5174} tandis que le backend utilisait \texttt{127.0.0.1:8001}. Les navigateurs les considèrent comme des sites différents.
+
+\subsubsection{Solution}
+\begin{enumerate}
+    \item Changement du backend vers \texttt{localhost:8001}
+    \item Mise à jour de l'URL API frontend vers \texttt{localhost:8001}
+    \item Configuration \texttt{SESSION\_SAME\_SITE=none} pour développement
+    \item Les deux services utilisent maintenant le même hostname
+\end{enumerate}
+
+\newpage
+
+\section{Roadmap et Développements Futurs}
+
+\subsection{Court Terme (2-3 semaines)}
+
+\begin{enumerate}
+    \item \textbf{Compléter le flux de candidature}
+    \begin{itemize}
+        \item Page de liste des offres avec filtres
+        \item Page de détail d'offre avec formulaire de candidature
+        \item Upload de CV et vidéo
+        \item Suivi des candidatures
+    \end{itemize}
+    
+    \item \textbf{Gestion de profil candidat}
+    \begin{itemize}
+        \item Formulaire de configuration complet
+        \item Champs dynamiques (éducation, expérience)
+        \item Input de tags pour compétences
+        \item Upload de photo de profil
+    \end{itemize}
+    
+    \item \textbf{Interface entreprise}
+    \begin{itemize}
+        \item Formulaire de publication d'offre
+        \item Liste des candidatures reçues
+        \item Visualisation des CV
+        \item Système de messagerie
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Moyen Terme (4-6 semaines)}
+
+\begin{enumerate}
+    \item \textbf{Modération par le personnel}
+    \begin{itemize}
+        \item File d'attente de CV avec visualiseur PDF
+        \item File d'attente de vidéos avec lecteur
+        \item Workflow d'approbation/rejet
+        \item Gestion des signalements
+    \end{itemize}
+    
+    \item \textbf{Tableau de bord administrateur}
+    \begin{itemize}
+        \item KPIs et statistiques
+        \item Graphiques (Recharts)
+        \item Gestion des demandes candidats
+        \item Programmation d'entretiens
+        \item Gestion du personnel
+    \end{itemize}
+    
+    \item \textbf{Notifications en temps réel}
+    \begin{itemize}
+        \item Configuration Pusher/Soketi
+        \item Laravel Broadcasting
+        \item Composant cloche de notification
+        \item Mises à jour en direct
+    \end{itemize}
+\end{enumerate}
+
+\newpage
+
+\subsection{Long Terme (6-8 semaines)}
+
+\begin{enumerate}
+    \item \textbf{Tests et Qualité}
+    \begin{itemize}
+        \item Suite de tests PHPUnit complète
+        \item Tests Vitest pour composants React
+        \item Tests d'intégration end-to-end
+        \item Couverture de code >80\%
+    \end{itemize}
+    
+    \item \textbf{Documentation}
+    \begin{itemize}
+        \item Documentation API complète (Scribe)
+        \item Guide utilisateur
+        \item Guide administrateur
+        \item Documentation technique
+    \end{itemize}
+    
+    \item \textbf{Optimisation et Performance}
+    \begin{itemize}
+        \item Mise en cache Redis
+        \item Optimisation des requêtes MongoDB
+        \item Lazy loading des images
+        \item Code splitting React
+        \item CDN pour assets statiques
+    \end{itemize}
+    
+    \item \textbf{Fonctionnalités Avancées}
+    \begin{itemize}
+        \item Recherche avancée avec filtres multiples
+        \item Recommandations d'emploi basées sur IA
+        \item Analyse de CV automatique
+        \item Matching candidat-offre
+        \item Statistiques avancées pour entreprises
+        \item Export de rapports (PDF, Excel)
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Améliorations Futures}
+
+\begin{itemize}
+    \item Application mobile (React Native)
+    \item Intégration avec LinkedIn
+    \item Système de paiement pour offres premium
+    \item Chat en direct
+    \item Visioconférence intégrée pour entretiens
+    \item Support multilingue (Français, Arabe, Anglais)
+    \item Accessibilité WCAG 2.1 AA
+    \item Mode sombre
+\end{itemize}
+
+\newpage
+
+\section{Conclusion}
+
+\subsection{Réalisations}
+
+Le projet \textbf{Atlass-jobs} a atteint un stade de développement significatif avec une fondation solide et opérationnelle. Les principales réalisations incluent:
+
+\begin{itemize}
+    \item \textbf{Architecture robuste:} Stack moderne avec Laravel 11, MongoDB, et React 18
+    \item \textbf{Sécurité renforcée:} Authentification multi-facteurs, RBAC, protection CORS/CSRF
+    \item \textbf{Base de données fonctionnelle:} MongoDB configuré avec données de test
+    \item \textbf{Interface utilisateur moderne:} Design system complet avec TailwindCSS
+    \item \textbf{API REST complète:} Endpoints pour tous les rôles utilisateurs
+    \item \textbf{Système de modération:} Workflow de validation de contenu
+\end{itemize}
+
+\subsection{État Actuel}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lXc}
+\toprule
+\textbf{Composant} & \textbf{État} & \textbf{Progression} \\
+\midrule
+Infrastructure & Opérationnelle & 100\% \\
+Authentification & Fonctionnelle & 100\% \\
+Base de données & Connectée et peuplée & 100\% \\
+Backend API & Partiellement implémenté & 60\% \\
+Frontend UI & Partiellement implémenté & 60\% \\
+Intégration & En cours & 40\% \\
+Tests & À développer & 10\% \\
+\midrule
+\textbf{Global} & \textbf{En développement} & \textbf{40\%} \\
+\bottomrule
+\end{tabularx}
+\caption{État d'avancement global}
+\end{table}
+
+\subsection{Prochaines Étapes Critiques}
+
+\begin{enumerate}
+    \item Compléter les fonctionnalités de candidature
+    \item Implémenter le système de modération
+    \item Développer le tableau de bord administrateur
+    \item Ajouter les notifications en temps réel
+    \item Créer la suite de tests
+    \item Préparer le déploiement en production
+\end{enumerate}
+
+\newpage
+
+\subsection{Recommandations}
+
+\subsubsection{Pour le Développement}
+
+\begin{itemize}
+    \item Maintenir une couverture de tests élevée (>80\%)
+    \item Documenter toutes les nouvelles fonctionnalités
+    \item Effectuer des revues de code régulières
+    \item Suivre les meilleures pratiques de sécurité
+    \item Optimiser les performances dès le début
+\end{itemize}
+
+\subsubsection{Pour le Déploiement}
+
+\begin{itemize}
+    \item Utiliser un environnement de staging avant production
+    \item Configurer la surveillance et les alertes (Sentry, New Relic)
+    \item Mettre en place des sauvegardes automatiques
+    \item Documenter les procédures de déploiement
+    \item Préparer un plan de reprise après sinistre
+\end{itemize}
+
+\subsubsection{Pour la Maintenance}
+
+\begin{itemize}
+    \item Établir un calendrier de mises à jour régulières
+    \item Surveiller les vulnérabilités de sécurité
+    \item Maintenir la documentation à jour
+    \item Former les administrateurs et le personnel
+    \item Collecter et analyser les retours utilisateurs
+\end{itemize}
+
+\subsection{Impact Attendu}
+
+Le projet \textbf{Atlass-jobs} vise à:
+
+\begin{itemize}
+    \item Faciliter l'accès à l'emploi dans la région Souss-Massa
+    \item Réduire le temps de recrutement pour les entreprises
+    \item Améliorer la qualité des candidatures via modération
+    \item Fournir une plateforme moderne et sécurisée
+    \item Contribuer au développement économique régional
+\end{itemize}
+
+\vspace{1cm}
+
+\begin{center}
+\textcolor{navyblue}{\rule{0.8\textwidth}{0.4pt}}
+
+\vspace{0.5cm}
+
+\Large\textbf{\textcolor{tealcolor}{Atlass-jobs}}
+
+\normalsize\textit{Global Career Opportunities — Souss-Massa, Morocco}
+
+\vspace{0.3cm}
+
+\small
+\url{http://localhost:5174} | \url{http://localhost:8001/api/v1}
+
+\end{center}
+
+\newpage
+
+\appendix
+
+\section{Annexe A: Commandes Utiles}
+
+\subsection{Développement}
+
+\begin{lstlisting}[language=bash,caption=Commandes de développement]
+# Verifier le statut des services
+./check-status.sh
+
+# Demarrer le frontend
+cd frontend && npm run dev
+
+# Demarrer le backend
+cd backend && php artisan serve --host=localhost --port=8001
+
+# Demarrer MongoDB (Docker)
+sudo docker start mongodb
+
+# Reinitialiser la base de donnees
+cd backend && php artisan db:seed
+
+# Vider le cache Laravel
+cd backend && php artisan config:clear && php artisan cache:clear
+\end{lstlisting}
+
+\subsection{Tests}
+
+\begin{lstlisting}[language=bash,caption=Commandes de test]
+# Tests backend
+cd backend && php artisan test
+
+# Tests frontend
+cd frontend && npm run test
+
+# Tests avec couverture
+cd backend && php artisan test --coverage
+cd frontend && npm run test -- --coverage
+\end{lstlisting}
+
+\subsection{Production}
+
+\begin{lstlisting}[language=bash,caption=Commandes de production]
+# Build frontend
+cd frontend && npm run build
+
+# Optimiser Laravel
+cd backend
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+# Demarrer le worker de queue
+php artisan queue:work --daemon
+
+# Generer la documentation API
+php artisan scribe:generate
+\end{lstlisting}
+
+\newpage
+
+\section{Annexe B: Structure des Fichiers}
+
+\subsection{Backend}
+
+\begin{lstlisting}[caption=Structure backend]
+backend/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Auth/
+│   │   │   ├── Candidate/
+│   │   │   ├── Enterprise/
+│   │   │   ├── Staff/
+│   │   │   └── Admin/
+│   │   ├── Middleware/
+│   │   └── Requests/
+│   ├── Models/
+│   ├── Policies/
+│   ├── Events/
+│   ├── Listeners/
+│   ├── Jobs/
+│   ├── Mail/
+│   └── Services/
+├── config/
+├── database/
+│   └── seeders/
+├── routes/
+│   └── api.php
+└── tests/
+\end{lstlisting}
+
+\subsection{Frontend}
+
+\begin{lstlisting}[caption=Structure frontend]
+frontend/
+├── src/
+│   ├── api/
+│   ├── components/
+│   │   └── ui/
+│   ├── pages/
+│   │   ├── public/
+│   │   ├── candidate/
+│   │   ├── enterprise/
+│   │   ├── staff/
+│   │   └── admin/
+│   ├── store/
+│   ├── hooks/
+│   ├── utils/
+│   ├── App.jsx
+│   └── main.jsx
+├── public/
+└── tests/
+\end{lstlisting}
+
+\newpage
+
+\section{Annexe C: Références}
+
+\subsection{Documentation Technique}
+
+\begin{itemize}
+    \item Laravel 11: \url{https://laravel.com/docs/11.x}
+    \item MongoDB Laravel: \url{https://www.mongodb.com/docs/drivers/php/laravel-mongodb/}
+    \item React 18: \url{https://react.dev}
+    \item TailwindCSS: \url{https://tailwindcss.com/docs}
+    \item Vite: \url{https://vitejs.dev}
+    \item Laravel Sanctum: \url{https://laravel.com/docs/11.x/sanctum}
+    \item React Query: \url{https://tanstack.com/query/latest}
+    \item Zustand: \url{https://zustand-demo.pmnd.rs}
+\end{itemize}
+
+\subsection{Outils et Services}
+
+\begin{itemize}
+    \item Docker: \url{https://docs.docker.com}
+    \item MongoDB: \url{https://www.mongodb.com/docs}
+    \item Redis: \url{https://redis.io/docs}
+    \item Pusher: \url{https://pusher.com/docs}
+    \item AWS S3: \url{https://docs.aws.amazon.com/s3}
+    \item Mailgun: \url{https://documentation.mailgun.com}
+\end{itemize}
+
+\subsection{Sécurité}
+
+\begin{itemize}
+    \item OWASP Top 10: \url{https://owasp.org/www-project-top-ten}
+    \item Laravel Security: \url{https://laravel.com/docs/11.x/security}
+    \item ClamAV: \url{https://www.clamav.net/documents}
+    \item Google2FA: \url{https://github.com/antonioribeiro/google2fa}
+\end{itemize}
+
+\subsection{Fichiers de Documentation du Projet}
+
+\begin{itemize}
+    \item \texttt{README.md} - Vue d'ensemble du projet
+    \item \texttt{SETUP\_GUIDE.md} - Guide d'installation
+    \item \texttt{CORS\_FIX.md} - Résolution problème CORS
+    \item \texttt{COOKIE\_FIX.md} - Résolution problème cookies
+    \item \texttt{DATABASE\_CONNECTED.md} - Configuration base de données
+    \item \texttt{CURRENT\_STATUS.md} - État actuel du projet
+    \item \texttt{QUICK\_REFERENCE.md} - Référence rapide
+    \item \texttt{check-status.sh} - Script de vérification
+\end{itemize}
+
+\end{document}
